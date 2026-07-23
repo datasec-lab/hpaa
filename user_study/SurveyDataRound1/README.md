@@ -15,16 +15,17 @@ SurveyDataRound1/
 ├── Adversarial-round1-cleaned.csv       # Cleaned response data (computer)
 ├── Adversarial-round1-phone-cleaned.csv # Cleaned response data (phone)
 ├── all-computer-statistic.csv           # Pre-computed statistics (computer)
-├── all-phone-statistic.csv              # Pre-computed statistics (phone)
+├── all-phone-statistic.csv              # Pre-computed statistics (phone) — Table 1 replica, meaningful passages only
+├── Table1_phone_reproduction.csv        # Table 1 replica (meaningful passages only, random_x == False)
+├── H1_top21_configurations.csv          # Top-21 configurations by selection rate (forms H1, meaningful passages only)
 ├── computer_rule_match.csv              # Mapping between items and rules (computer)
-├── phone_rule_match.csv                 # Mapping between items and rules (phone)
+├── phone_rule_match.csv                 # Mapping between items and rules (phone, ALL passages incl. random/gibberish)
 ├── generate_transformation_function_0526_rearrange.csv  # Transformation rule metadata
 │
 ├── Computer - Selected vs. Appeared Counts.pdf          # Exported figure (computer)
 ├── Computer - Selection Rate by Mode, Level, and Style with 95% Confidence Intervals.pdf
 ├── Phone - Selected vs. Appeared Counts.pdf             # Exported figure (phone)
 └── Phone - Selection Rate by Mode, Level, and Style with 95% Confidence Intervals.pdf
-
 ```
 
 > Note: Please keep all CSV files in the same directory as the notebooks (or adjust the file paths inside the notebooks accordingly).
@@ -88,7 +89,6 @@ pip install \
    ```
 
 4. **Open and run the notebooks**
-
    - Open `SurveyDataRound1/ComputerRound1.ipynb`
    - In the menu, choose **Kernel → Restart & Run All**
 
@@ -97,19 +97,28 @@ pip install \
    This should execute the entire notebook from top to bottom and reproduce the statistics and figures for the **computer** condition.
 
    Repeat the same steps for:
-
    - `SurveyDataRound1/PhoneRound1.ipynb`
 
      to reproduce the analysis for the **smartphone** condition.
 
 No manual parameter tuning is required; all paths are relative and the notebooks assume the CSV files are in the same folder.
 
-## 4. Expected outputs
+## 4. Required filter: Table 1 reproduction
+
+Round I mixed two kinds of passages in the same survey to mitigate bias: 20 non-randomlized passages and 20 randomized/gibberish passages per participant (paper Section 6.1.1). Both kinds are present in `phone_rule_match.csv`, distinguished by the `random_x` column (`True` = randomized/gibberish, `False` = meaningful).
+
+Table 1 (and the derived H1 top-21 configuration set) is computed from the meaningful passages only. `PhoneRound1.ipynb` filters to `random_x == False` before aggregating selection rates:
+
+```python
+df_find_rule_meaningful = df_find_rule[df_find_rule['random_x'] == False].copy()
+```
+
+## 5. Expected outputs
 
 Running each notebook will:
 
 - Load the corresponding Round 1 survey data from CSV files.
-- Compute selection/recognition statistics for each transformation rule.
+- Compute selection/recognition statistics for each transformation rule (phone notebook: restricted to meaningful passages, see Section 4 above).
 - Calculate binomial confidence intervals using
 
   `statsmodels.stats.proportion.proportion_confint`.
@@ -118,7 +127,7 @@ Running each notebook will:
 
 Some figures are additionally saved as PDF files (those included in this folder).
 
-## 5. Troubleshooting
+## 6. Troubleshooting
 
 - **ModuleNotFoundError** (e.g., `No module named 'pandas'`):
 
@@ -127,14 +136,13 @@ Some figures are additionally saved as PDF files (those included in this folder)
 - **FileNotFoundError** for a CSV file:
 
   Confirm that:
-
   - You are running the notebook from inside the `SurveyDataRound1` directory, or
   - The CSV files are located in the same directory as the notebook, and
   - The filenames match those listed in Section 1.
 
 If any issues arise that prevent the notebooks from running with “Run All,” they can typically be resolved by checking the working directory and installed packages.
 
-## 6. Limitations
+## 7. Limitations
 
 - The artifact includes only the processed survey data; raw Qualtrics exports containing PII cannot be released.
 - Visualization styling may vary slightly depending on local Matplotlib defaults.
@@ -142,7 +150,7 @@ If any issues arise that prevent the notebooks from running with “Run All,” 
 
 ---
 
-## 7. Ethical and Privacy Considerations
+## 8. Ethical and Privacy Considerations
 
 This artifact contains only anonymized survey responses.
 
@@ -150,4 +158,3 @@ All PII has been removed and no re-identifiable information remains.
 
 The analysis procedures comply with the IRB protocol referenced in the paper, including secure storage, anonymization, and aggregated reporting.
 
----
