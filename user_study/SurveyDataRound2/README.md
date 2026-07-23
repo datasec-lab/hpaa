@@ -41,7 +41,6 @@ SURVEYDATAROUND2/
 │   └── round2_restaurant_analysis.ipynb
 │
 └── round2_surveys_analysis_combine.ipynb   ← Main combined-analysis notebook
-
 ```
 
 Each topic directory contains two preprocessed CSV files and one notebook that performs topic-specific analysis. The top-level combined notebook integrates all five topics and reproduces all final results.
@@ -61,8 +60,12 @@ matplotlib
 seaborn
 scipy
 scikit-learn
-
 ```
+
+The per-topic (Hotel, Movie, Music, Product, Restaurant) notebooks additionally require:
+
+- sentence-transformers
+- thefuzz
 
 No GPU or specialized hardware is required. All analyses run on a standard laptop CPU.
 
@@ -91,7 +94,6 @@ Create an environment (optional):
 python3.12 -m venv env
 source env/bin/activate
 pip install -r requirements.txt
-
 ```
 
 Or manually install the required libraries.
@@ -102,7 +104,6 @@ Or manually install the required libraries.
 
 ```bash
 jupyter notebook
-
 ```
 
 ---
@@ -113,7 +114,6 @@ Open:
 
 ```
 round2_surveys_analysis_combine.ipynb
-
 ```
 
 Then run:
